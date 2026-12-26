@@ -26,7 +26,7 @@ function berry(c,x,y,s,a=0) {
     for(const [u,v] of [[-7,-4],[2,-4],[8,0],[-4,3],[1,9]]) oval(c,u,v,1.3,1.9,'#ffe2a2');
   });
 }
-const cakeScale = .86;
+const fieldCakeScale = radius => .86*radius/23;
 function topping(c,kind) {
   if(kind==='cherry') {
     path(c,'M-15 -22 Q-3 -29 -2 -43 Q10 -33 8 -21',null,ink,3);
@@ -63,6 +63,8 @@ function drawChef(c,d,t,cfg,clock,kind) {
 function chefPose(c,d,t,cfg,clock,kind) {
   const reach=cfg.reach/chefScale;
   const active=d && t<cfg.cakes[d.kind].cooldown && (d.kind===kind || t<cfg.release);
+  const held = active ? d.kind : kind;
+  const cakeScale = fieldCakeScale(cfg.cakes[held].radius);
   const dx=d?d.x:1, dy=d?d.y:0;
   const back=active && dy<-.65;
   const side=dx<0?-1:1;
@@ -78,7 +80,7 @@ function chefPose(c,d,t,cfg,clock,kind) {
     const follow=active && p===1?Math.min(1,(t-cfg.release)/.17):0;
     const ax=side*40, ay=28+bounce;
     const gripX=back?side*Math.max(53,Math.abs(hx)):hx-side*9;
-    const gripY=hy+32;
+    const gripY=hy+32*cakeScale/.86;
     const ex=gripX+(side*48-gripX)*follow;
     const ey=gripY+(46-gripY)*follow;
     const angle=Math.atan2(ey-ay,ex-ax);
@@ -131,16 +133,17 @@ function chefPose(c,d,t,cfg,clock,kind) {
     });
   });
   if(!back) arm();
-  if(!active || t<cfg.release) cake(c,hx,hy,cakeScale/chefScale,side*(-.09+pull*.24),active?d.kind:kind);
+  if(!active || t<cfg.release) cake(c,hx,hy,cakeScale/chefScale,side*(-.09+pull*.24),held);
 }
-function flyingCake(c,x,y,d,t) {
+function flyingCake(c,x,y,d,t,radius) {
+  const cakeScale = fieldCakeScale(radius);
   group(c,x,y,cakeScale,Math.atan2(d.y,d.x),()=>{
     for(const i of [-1,0,1]) oval(c,-43,i*14,Math.min(t*190, i?9:17),2.8,'#fffcefcc');
   });
   cake(c,x,y,cakeScale,Math.sin(t*13)*.14,d.kind);
 }
-function splash(c,x,y,t) {
-  group(c,x,y,.82,0,()=>{
+function splash(c,x,y,t,radius) {
+  group(c,x,y,radius/55,0,()=>{
     c.globalAlpha=Math.min(1,(1-t)*2);
     const r=1-(1-t)**4;
     for(let i=0;i<11;i++) {
@@ -198,13 +201,13 @@ function drawMeadow(c,w,h,safe,radius) {
       }
     }
   });
-  group(c,w/2,h/2,1,0,()=>{
+  if (radius) group(c,w/2,h/2,1,0,()=>{
     c.setLineDash([6,14]);
     oval(c,0,0,radius,radius,null,'#fffde4aa',3);
     c.setLineDash([]);
     for(let i=0;i<4;i++) star(c,radius*Math.cos(i*tau/4),radius*Math.sin(i*tau/4),11,'#ffffe7');
   });
-  group(c,safe.x+42,safe.y+97,Math.min(1,(w-2*safe.x-270)/660),-.052,()=>{
+  group(c,safe.x+42,safe.y+97,Math.min(1,(w-2*safe.x-270)/(radius?660:970)),-.052,()=>{
     c.font='1000 57px "PingFang SC","Microsoft YaHei",sans-serif';
     c.lineJoin='round';
     for(const [thick,dy,col] of [[16,6,ink],[15,0,ink],[8,0,milk],[2,0,null]]) {
@@ -255,13 +258,16 @@ function drawOverheadHead(c,fur,dark,line) {
     oval(c,33,-2,1.5,2,milk);
   });
 }
-function drawWolf(c,w,time,maxHp) {
+const wolfColors = {
+  normal: {fur:'#8699b6',dark:'#536281',line:'#393044'},
+  yellow: {fur:'#ffcc55',dark:'#df812b',line:'#613823'},
+  white: {fur:'#ffffff',dark:'#a6c3dd',line:'#303450'}
+};
+function drawWolf(c,w,time,{hp:maxHp,radius}) {
   const stride = Math.sin((time-w.born)*17);
-  const yellow = w.type === 'yellow';
-  const fur = yellow ? '#ffcc55' : '#8699b6';
-  const dark = yellow ? '#df812b' : '#536281';
-  const line = yellow ? '#613823' : '#393044';
-  group(c,w.x,w.y,1,0,()=>{
+  const {fur,dark,line} = wolfColors[w.type];
+  const size = radius/36;
+  group(c,w.x,w.y,size,0,()=>{
     oval(c,0,30,42,10,'#43714e52');
     // Flip the profile on the leftward run. Keep the health bar upright.
     group(c,0,-3*Math.abs(stride),1,Math.atan2(-w.dy,-w.dx),()=>{
@@ -302,13 +308,14 @@ function drawWolf(c,w,time,maxHp) {
       star(c,-28,-21,14,'#fff59f');
       star(c,27,-28,9);
     }
-    const y=-68;
-    path(c,'M-28 -68 H28',null,line,14);
-    path(c,'M-28 -68 H28',null,'#68566b',8);
+  });
+  group(c,w.x,w.y-68*size,Math.max(.8,size),0,()=>{
+    path(c,'M-28 0 H28',null,line,14);
+    path(c,'M-28 0 H28',null,'#68566b',8);
     const segment=62/maxHp;
     for(let i=0;i<w.hp;i++) {
       c.fillStyle=w.hp===1?'#ff7279':'#7aec99';
-      c.fillRect(-31+i*segment+1,y-4,segment-2,8);
+      c.fillRect(-31+i*segment+1,-4,segment-2,8);
     }
   });
 }
@@ -329,4 +336,73 @@ function drawSmoke(c,cloud,t) {
       for(let i=0;i<5;i++) star(c,Math.cos(i*tau/5)*spread*76,Math.sin(i*tau/5)*spread*76,14*(1-t),'#fff488');
     }
   });
+}
+
+function mapWolf(c,elite) {
+  const {fur,dark,line}=wolfColors[elite?'yellow':'normal'];
+  group(c,0,elite?9:3,1,0,()=>{
+    path(c,'M-43 -3 Q-53 -24 -47 -50 Q-28 -46 -18 -30 Q0 -36 18 -30 Q28 -46 47 -50 Q53 -24 43 -3 L52 11 L42 11 L48 20 Q0 58 -48 20 L-42 11 L-52 11Z',fur,line,5);
+    for(const sign of [-1,1]) {
+      c.save(); c.scale(sign,1);
+      path(c,'M29 -25 L42 -40 L40 -16Z','#ffaca6',line,2);
+      path(c,'M0 -29 L16 -29 L8 -15 L4 -20 L0 -11Z',dark);
+      path(c,'M0 8 Q16 19 40 14 Q30 34 0 37Z',milk);
+      oval(c,20,1,5.5,7,line);
+      oval(c,18,-1,1.8,2,milk);
+      oval(c,31,10,7,4,'#ff9b8c');
+      c.restore();
+    }
+    oval(c,0,20,20,16,milk);
+    path(c,'M-11 20 Q-6 27 0 20 Q6 27 11 20 M0 20 V13',null,line,3);
+    oval(c,0,11,9,6,line);
+    if (elite) {
+      path(c,'M-23 -31 L-31 -57 L-12 -49 L0 -68 L12 -49 L31 -57 L23 -31Z','#ffdf58',line,4);
+      oval(c,0,-45,5,6,'#ff5b67',line,2);
+    }
+  });
+}
+function drawMap(c,nodes,position,targets) {
+  c.lineCap='round';
+  for (const i of [0,1,2,3,6]) {
+    const start=nodes[i];
+    for(const step of [1,3]) {
+      if ((step===1 && i%3!==0) || (step===3 && i>=3)) continue;
+      const end=nodes[i+step*2];
+      c.beginPath(); c.moveTo(start.x,start.y); c.lineTo(end.x,end.y);
+      paint(c,null,'#95b469',32);
+      paint(c,null,'#ffe3a0',25);
+      c.setLineDash([7,14]); paint(c,null,'#d69c62',5); c.setLineDash([]);
+    }
+  }
+  const here=nodes[position];
+  for(const i of targets) {
+    const dx=nodes[i].x-here.x,dy=nodes[i].y-here.y;
+    group(c,here.x+dx/2,here.y+dy/2,1,Math.atan2(dy,dx),()=>{
+      path(c,'M-10 -14 L10 0 L-10 14',null,milk,17);
+      path(c,'M-10 -14 L10 0 L-10 14',null,'#19876c',9);
+    });
+  }
+  nodes.forEach(({x,y,kind},i)=>group(c,x,y,1,0,()=>{
+    const current=i===position, target=targets.includes(i);
+    oval(c,0,8,81,79,'#52784050');
+    if (current || target) {
+      oval(c,0,0,86,86,current?'#ff5966':'#1bae89',milk,6);
+    }
+    oval(c,0,0,73,73,'#cc884c','#87532e',4);
+    oval(c,0,-4,70,66,'#efb971');
+    oval(c,0,-7,64,60,'#f7ca87');
+    for(let j=0;j<9;j++) {
+      const a=j*tau/9;
+      oval(c,59*Math.cos(a),56*Math.sin(a)-3,4,2.8,j%2?'#cb884e':'#ffe7ab');
+    }
+    if(current) {
+      group(c,-9,9,.87,0,()=>drawChef(c,null,Infinity,CONFIG,0,'strawberry'));
+      star(c,-65,-45,14,'#fff9ae');
+      star(c,64,44,12,'#fff9ae');
+    } else if(kind!=='empty') mapWolf(c,kind==='elite');
+    else {
+      path(c,'M-18 0 L-4 14 L21 -13',null,'#b07b45',10);
+      path(c,'M-18 -2 L-4 12 L21 -15',null,'#fff5cd',8);
+    }
+  }));
 }

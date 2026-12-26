@@ -7,17 +7,31 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main>
+  <main data-scene="map">
     <canvas aria-label="奶油投手，点击或轻点草地，向该方向投掷蛋糕"></canvas>
+    <div id="mapUI">
+      <div id="nodes" role="group" aria-label="草地地图"></div>
+      <button id="fight" class="pill" hidden>战斗</button>
+      <button id="test" class="pill">测试战斗</button>
+    </div>
+    <div id="battleUI">
     <div class="cakes" role="group" aria-label="选择蛋糕">
       <button data-cake="strawberry" aria-label="草莓蛋糕" aria-pressed="true"></button>
       <button data-cake="cherry" aria-label="樱桃蛋糕" aria-pressed="false"></button>
       <button data-cake="blueberry" aria-label="蓝莓蛋糕" aria-pressed="false"></button>
     </div>
     <button id="pause" aria-label="暂停游戏" type="button"><span></span></button>
+    <button id="leave" class="pill" hidden>暂离</button>
+    <div id="counter">剩余狼<strong id="count"></strong></div>
+    <div id="warning" hidden>最后一波狼群来袭！</div>
+    </div>
+    <div id="success" role="dialog" aria-label="战斗成功">
+      <section>战斗成功！<button class="pill" id="back">回到地图</button></section>
+    </div>
   </main>
   <aside><div>↻</div>请横屏游玩</aside>
   <script src="./art.js"></script>
+  <script src="./map.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

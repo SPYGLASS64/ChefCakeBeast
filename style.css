@@ -45,3 +45,43 @@ aside { display:none; place-content:center; text-align:center; background:#c9eb9
 aside div { font:70px sans-serif; margin-bottom:14px }
 @media (orientation:portrait) { aside { display:grid } main { visibility:hidden } }
 body { --left:env(safe-area-inset-left,0px); --right:env(safe-area-inset-right,0px); --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px) }
+
+[hidden], main:not([data-scene=map]) #mapUI, main:not([data-scene=battle]) #battleUI,
+main:not([data-scene=success]) #success { display:none !important }
+main[data-scene=map] > canvas { cursor:default }
+#nodes button,#fight { position:absolute; translate:-50% -50% }
+#nodes button {
+  border-radius:50%; aspect-ratio:1; padding:0; background:none;
+  border:0; cursor:pointer; min-width:44px;
+}
+#nodes button:disabled { pointer-events:none }
+#nodes button:focus-visible { outline:4px solid white }
+.pill,#counter,#warning,#success section {
+  color:#613827; background:#fff9df; border:clamp(2px,.45vh,5px) solid #63392b;
+  border-radius:2em; box-shadow:inset 0 -.45vh #efcc93,0 .5vh #63392b;
+  font:bold clamp(15px,3.4vh,36px) "PingFang SC","Microsoft YaHei",sans-serif;
+  text-align:center; white-space:nowrap;
+}
+.pill { position:absolute; padding:.48em 1em .56em; min-height:42px; cursor:pointer }
+#test { right:calc(var(--right) + 3vw); bottom:calc(var(--bottom) + 4vh) }
+#fight,#back { background:#ff6771; color:white; text-shadow:0 2px #b94440; box-shadow:inset 0 -.45vh #ed4855,0 .45vh #63392b }
+#fight { padding:.3em 1em; min-height:36px; min-width:5em }
+#fight::after {
+  content:""; position:absolute; bottom:-.36em; left:50%; translate:-50% 0;
+  width:.64em; height:.64em; rotate:45deg; background:#ed4855;
+  border:solid #63392b; border-width:0 .13em .13em 0;
+}
+#fight.left::after { left:79% }
+#fight.right::after { left:21% }
+#leave { right:calc(var(--right) + 5vw + clamp(80px,16vh,152px)); top:calc(var(--top) + 5vh) }
+#counter,#warning { position:absolute; pointer-events:none; font-size:clamp(14px,3.1vh,32px) }
+#counter { right:calc(var(--right) + 3vw); top:50%; translate:0 -50%; padding:.6em .75em; border-radius:1em }
+#count { display:block; font-size:1.75em; line-height:1.18; color:#ce443e }
+#warning { top:calc(var(--top) + 6vh); left:50%; translate:-50% 0; padding:.45em .9em; color:#bd3536 }
+#success { position:absolute; inset:0; background:#27463066; display:grid; place-items:center }
+#success section { padding:1em 1.6em; border-radius:1em; font-size:clamp(22px,5vh,48px) }
+#back { display:block; position:relative; margin:1em auto 0 }
+@media (max-aspect-ratio: 3/2) {
+  #test { font-size:clamp(13px,2.7vw,25px); right:calc(var(--right) + 1vw); padding-inline:.45em; bottom:calc(var(--bottom) + 2vh) }
+  #counter { right:calc(var(--right) + 1vw); padding:.5em .35em }
+}
