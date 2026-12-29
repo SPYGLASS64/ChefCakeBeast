@@ -12,17 +12,39 @@
     <div id="mapUI">
       <div id="nodes" role="group" aria-label="草地地图"></div>
       <button id="fight" class="pill" hidden>战斗</button>
-      <button id="test" class="pill">测试战斗</button>
+      <div id="mapActions">
+        <button id="test" class="pill">测试战斗</button>
+        <button id="bag" class="pill">背包</button>
+      </div>
     </div>
+    <dialog id="preview" aria-labelledby="levelName">
+      <button type="button" id="closePanel" aria-label="关闭关卡预览">×</button>
+      <h2 id="levelName"></h2>
+      <div id="levelPanel">
+      <div class="details">地貌 <b id="terrain"></b><i></i>初始敌人 <b id="initialCount"></b> 只</div>
+      <ul id="enemies" aria-label="出场敌人"></ul>
+      <div class="actions">
+        <button class="pill" id="enter">进入战斗</button>
+      </div>
+      </div>
+      <div id="bagPanel" hidden>
+        <div id="bagItems"></div>
+        <div class="actions">
+          <div id="bagStatus" aria-live="polite"></div>
+        </div>
+      </div>
+    </dialog>
     <div id="battleUI">
-    <div class="cakes" role="group" aria-label="选择蛋糕">
-      <button data-cake="strawberry" aria-label="草莓蛋糕" aria-pressed="true"></button>
-      <button data-cake="cherry" aria-label="樱桃蛋糕" aria-pressed="false"></button>
-      <button data-cake="blueberry" aria-label="蓝莓蛋糕" aria-pressed="false"></button>
-    </div>
+    <div class="cakes" role="group" aria-label="选择蛋糕"></div>
     <button id="pause" aria-label="暂停游戏" type="button"><span></span></button>
     <button id="leave" class="pill" hidden>暂离</button>
     <div id="counter">剩余狼<strong id="count"></strong></div>
+    <div id="bossPanel" hidden>
+      <canvas width="288" height="288" aria-hidden="true"></canvas>
+      白狼王
+      <progress id="bossHealth" aria-label="白狼王生命值" value="0"></progress>
+      <strong></strong>
+    </div>
     <div id="warning" hidden>最后一波狼群来袭！</div>
     </div>
     <div id="success" role="dialog" aria-label="战斗成功">
