@@ -32,7 +32,7 @@ const CONFIG = {
         speed:120, hp:30, radius:54, move:moveKing, spawnRange:[360,360],
         orbitSeconds:2, waitSeconds:6.5, radialSeconds:1.5,
         phases:['orbit','wait','orbit','advance','orbit','wait','orbit','retreat'],
-        summonTimes:[0.5,3.5,6.5]
+        summonTimes:[0.5,6.5]
       },
       den: {
         speed:0, hp:8, radius:54, move:updateDen,
